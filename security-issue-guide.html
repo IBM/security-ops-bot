@@ -239,40 +239,41 @@
     <p>The bot opened this issue because open security alerts were found in your repository.
        <strong>Your job is to resolve those alerts</strong> — fix the vulnerable dependency, patch
        the code flaw, or revoke the leaked secret. The bot manages the issue itself: it updates the
-       issue body daily and closes it automatically once all alerts are gone. You do not need to
+       issue body on weekdays and closes it automatically once all alerts are gone. You do not need to
        close, edit, or label the issue — just fix the underlying security alerts.</p>
   </div>
 
   <!-- ── Section 1 — What is this issue? ── -->
   <h2>What is this issue?</h2>
 
-  <p>Once a day the security-ops automation scans every active repository in the IBM GitHub org
+  <p>On weekdays the security-ops automation scans every active public repository in the IBM GitHub org
      for three kinds of open security alerts:</p>
 
   <div class="component-grid">
     <div class="component-card">
       <div class="c-title">Dependabot Alerts</div>
-      <div class="c-time">Scanner runs daily at 06:00 UTC</div>
+      <div class="c-time">Scanner runs on weekdays at 06:00 UTC</div>
       <p>Vulnerable third-party dependencies identified by GitHub's Dependabot service. Each alert
          carries a CVE or GHSA identifier and the package that needs to be updated.</p>
     </div>
     <div class="component-card">
       <div class="c-title">Code Scanning Alerts</div>
-      <div class="c-time">Scanner runs daily at 07:00 UTC</div>
+      <div class="c-time">Scanner runs on weekdays at 07:00 UTC</div>
       <p>Potential security vulnerabilities in your own source code found by tools such as
          CodeQL (e.g. SQL injection, cross-site scripting, unsafe deserialization).</p>
     </div>
     <div class="component-card">
       <div class="c-title">Secret Scanning Alerts</div>
-      <div class="c-time">Scanner runs daily at 07:00 UTC</div>
+      <div class="c-time">Scanner runs on weekdays at 07:00 UTC</div>
       <p>Credentials, API keys, tokens, or other secrets that were accidentally committed to the
          repository and detected by GitHub's secret scanning service.</p>
     </div>
     <div class="component-card">
       <div class="c-title">Enforcer</div>
-      <div class="c-time">Runs daily at 08:00 UTC</div>
+      <div class="c-time">Runs on weekdays at 08:00 UTC</div>
       <p>Reads every open security issue, evaluates individual SLA deadlines, posts warning
-         comments as deadlines approach, and archives repos only when an SLA is breached.</p>
+         comments as deadlines approach, and archives repos or makes them private (critical alerts)
+         only when an SLA is breached.</p>
     </div>
   </div>
 
@@ -281,8 +282,8 @@
      together so you receive only one notification, not dozens.</p>
 
   <div class="callout callout-blue">
-    <div class="callout-title">The issue is refreshed every day</div>
-    <p>On every daily run the bot re-reads the live alerts from GitHub and rewrites the issue body
+    <div class="callout-title">The issue is refreshed every weekday</div>
+    <p>On every weekday run the bot re-reads the live alerts from GitHub and rewrites the issue body
        to reflect the current state. Once all open alerts in your repository have been resolved, the
        bot will automatically close the issue on the next run — no manual action needed.</p>
   </div>
@@ -298,24 +299,24 @@
       <tr>
         <th>Severity</th>
         <th>SLA (days to remediate)</th>
-        <th>Triggers warnings &amp; archiving?</th>
+        <th>Triggers warnings &amp; enforcement?</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td><span class="sev-critical">Critical</span></td>
         <td>7 days</td>
-        <td>Yes</td>
+        <td>Yes, repo made private</td>
       </tr>
       <tr>
         <td><span class="sev-high">High</span></td>
         <td>30 days</td>
-        <td>Yes</td>
+        <td>Yes, repo archived</td>
       </tr>
       <tr>
         <td><span class="sev-medium">Medium</span></td>
         <td>90 days</td>
-        <td>Yes</td>
+        <td>Yes, repo archived</td>
       </tr>
       <tr>
         <td><span class="sev-low">Low</span></td>
@@ -355,18 +356,18 @@
     <div class="timeline-item">
       <div class="timeline-dot dot-red">3</div>
       <div class="timeline-body">
-        <strong>Archive notice posted &amp; repo archived (if SLA is breached)</strong>
+        <strong>Final notice posted &amp; repo archived or made private (if SLA is breached)</strong>
         <p>If an alert's deadline passes without the alert being resolved, the Enforcer posts a
-           final archive notice listing the breached alerts and archives the repository. The security
-           issue is then closed automatically. See the section below for what this means in
-           practice.</p>
+           final notice listing the breached alerts. It then archives the repository, or makes it
+           private when any breached alert is critical. The security issue is then closed
+           automatically. See the section below for what this means in practice.</p>
       </div>
     </div>
     <div class="timeline-item">
       <div class="timeline-dot dot-gray">✓</div>
       <div class="timeline-body">
         <strong>Issue closed automatically — no action needed</strong>
-        <p>Once all open alerts are resolved (fixed or dismissed in GitHub), the next daily scan
+        <p>Once all open alerts are resolved (fixed or dismissed in GitHub), the next weekday scan
            finds nothing to report and closes the issue for you. You do not need to close it
            manually.</p>
       </div>
@@ -410,27 +411,27 @@
         <strong>If you cannot fix an alert before its deadline:</strong> first check whether the
         alert can be <strong>dismissed</strong> in GitHub (e.g. it is a false positive, used in
         tests only, or has no actionable path to remediation). Dismissed alerts are removed from
-        the tracking issue on the next daily run. If the alert is genuine and cannot be resolved
+        the tracking issue on the next weekday run. If the alert is genuine and cannot be resolved
         right now, request an exemption as a last resort — open an issue in
         <a href="https://github.com/IBM/security-ops-bot">IBM/security-ops-bot</a> using the
         <em>"Request security enforcement exemption"</em> template, naming your repository as
         <code>&lt;org&gt;/&lt;repo-name&gt;</code>. Your request will be reviewed
         by the security team; once approved it is processed automatically within 10 minutes.
-        Exempt repos are still scanned and tracked, but archiving is never triggered for them.
+        Exempt repos are still scanned and tracked, but archiving or privatizing is never triggered for them.
       </div>
     </div>
     <div class="step-item">
       <div class="step-num">5</div>
       <div class="step-text">
         <strong>Do not close the tracking issue manually.</strong> The bot checks the alerts
-        daily and will close the issue for you once they are all resolved. No action is needed
+        on weekdays and will close the issue for you once they are all resolved. No action is needed
         for the security issue.
       </div>
     </div>
   </div>
 
   <!-- ── Section 5 — Archiving ── -->
-  <h2>What does "repo archived" mean — and how to recover</h2>
+  <h2>What does "repo archived" or "repo made private" mean, and how to recover</h2>
 
   <div class="callout callout-red">
     <div class="callout-title">Archiving makes the repo read-only</div>
@@ -455,8 +456,31 @@
     </div>
     <div class="step-item">
       <div class="step-num">3</div>
-      <div class="step-text">Once unarchived, the next daily scan will confirm the alerts are resolved and will not
+      <div class="step-text">Once unarchived, the next weekday scan will confirm the alerts are resolved and will not
         re-open a security tracking issue — no further enforcement action will occur.
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-red">
+    <div class="callout-title">Making the repo private removes public access</div>
+    <p>When a critical alert breaches its SLA and is not resolved, the Enforcer makes the repository
+       private on GitHub. Only people with access to the repository can see it, and the bot no longer
+       scans it. This is a last-resort enforcement action taken only after all warnings have been
+       posted and the SLA deadline has passed without remediation.</p>
+  </div>
+
+  <p>To get a privatized repository made public again:</p>
+
+  <div class="steps">
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <div class="step-text">Resolve the security alerts that triggered the privatization (the notice comment lists them).
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <div class="step-text">Contact your security team and provide a remediation plan.
       </div>
     </div>
   </div>
@@ -475,14 +499,14 @@
     <div class="faq-q">Why did I receive an email notification about this?</div>
     <div class="faq-a">An Email Notifier component sends a formal email to repo admins when a new
       security tracking issue is opened, when a warning comment is posted, and when an archive
-      notice is posted. The notification is sent to the email address associated with your GitHub
+      or privatize notice is posted. The notification is sent to the email address associated with your GitHub
       account in the IBM internal directory.</div>
   </div>
 
   <div class="faq-item">
-    <div class="faq-q">There are alerts I can't fix right now — will the repo definitely be archived?</div>
+    <div class="faq-q">There are alerts I can't fix right now. Will the repo definitely be archived or made private?</div>
     <div class="faq-a">Only if the alert's individual SLA deadline passes without the alert being
-      resolved or dismissed. Low-severity alerts have no deadline and will never trigger archiving.
+      resolved or dismissed. Low-severity alerts have no deadline and will never trigger archiving or privatizing.
       For higher-severity alerts, consider these options in order: (1) resolve the alert by fixing
       the underlying issue; (2) dismiss it in the GitHub Security tab if it is a false positive or
       not applicable to your use case; (3) as a last resort, request an exemption (see below).</div>
@@ -490,10 +514,10 @@
 
   <div class="faq-item">
     <div class="faq-q">The alerts on this issue look wrong or stale. What should I do?</div>
-    <div class="faq-a">The issue body is refreshed every day based on the live alert state in
+    <div class="faq-a">The issue body is refreshed every weekday based on the live alert state in
       GitHub. If you resolved an alert and it still appears in the issue, check whether GitHub
       has already marked the alert as resolved in the Security tab. The issue will be updated on
-      the next daily run (within 24 hours).</div>
+      the next weekday run.</div>
   </div>
 
   <div class="faq-item">
@@ -516,13 +540,13 @@
       received. Once a reviewer approves it (by adding the <code>approved</code> label), the
       automation processes the request within 10 minutes and will confirm via a comment on your
       issue. Exempt repos are still scanned and their alerts appear in the org's security reports,
-      but no tracking issue is created and archiving is never triggered.</div>
+      but no tracking issue is created and archiving or privatizing is never triggered.</div>
   </div>
 
   <div class="faq-item">
     <div class="faq-q">I dismissed an alert as a false positive in GitHub — will the issue update?</div>
     <div class="faq-a">Yes. Dismissed alerts are no longer counted as open by GitHub's API. On
-      the next daily run the scanner will no longer see the dismissed alert, and it will be removed
+      the next weekday run the scanner will no longer see the dismissed alert, and it will be removed
       from the tracking issue. If all alerts are dismissed or resolved, the issue will be closed
       automatically.</div>
   </div>
